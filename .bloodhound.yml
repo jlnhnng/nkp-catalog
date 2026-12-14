@@ -11,6 +11,10 @@ strict: true
 # Types to be skipped (e.g. certmanager.k8s.io/v1, or certmanager.k8s.io/v1/Certificate)
 skip_types:
   - source.toolkit.fluxcd.io/v1/HelmRepository
+  # Rendered by the KServe chart, from CRDs that are installed separately
+  - cert-manager.io/v1/Certificate
+  - cert-manager.io/v1/Issuer
+  - serving.kserve.io/v1alpha1/ClusterStorageContainer
 
 # Load additional CRDs (URLs of CRD yaml files) for custom resources used by applications
 additional_crds: []

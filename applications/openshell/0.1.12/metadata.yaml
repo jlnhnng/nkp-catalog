@@ -19,7 +19,7 @@ overview: |-
   > **Pre-1.0 software.** OpenShell is at version 0.1.x. Expect breaking changes between releases.
 
   ## Prerequisites
-  * **Agent Sandbox** - the Agent Sandbox controller and CRDs must be installed first. This catalog provides them as the `agent-sandbox` application, which this application declares as a dependency.
+  * **Agent Sandbox** - the Agent Sandbox controller and CRDs must be installed first. This catalog provides them as the `agent-sandbox` application, which this application declares as a dependency. The chart's own preflight check for the Agent Sandbox API is turned off in the catalog defaults, as it cannot run when the catalog is validated offline, so enable Agent Sandbox first.
   * **A CNI that enforces NetworkPolicy** - the cluster must enforce Kubernetes `NetworkPolicy` for both ingress and egress in every sandbox namespace. OpenShell creates the policies, but Kubernetes accepts them even when nothing enforces them, in which case sandboxes can bypass supervisor policy. Verify enforcement on your cluster before enabling this application.
   * Kubernetes 1.33 or later (the minimum version tested upstream).
 

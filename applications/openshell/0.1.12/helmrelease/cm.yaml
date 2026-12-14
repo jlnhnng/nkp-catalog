@@ -13,6 +13,14 @@ data:
     networkPolicy:
       enabled: true
 
+    # The chart can check the live cluster for the Agent Sandbox API and fail the
+    # install when it is missing. That check cannot run when the catalog is
+    # validated and rendered offline, so it is turned off here. This application
+    # depends on the agent-sandbox application, which provides the CRDs.
+    agentSandbox:
+      preflight:
+        enabled: false
+
     # Anonymous, operational-category telemetry sent to the OpenShell project.
     # Set to false to disable it.
     server:
