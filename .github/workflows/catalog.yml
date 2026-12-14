@@ -248,12 +248,14 @@ jobs:
         with:
           persist-credentials: false
 
-      # The npm cache is left off as this workflow publishes, and a cache can
-      # be written from any branch.
+      # The package manager cache is left off explicitly (setup-node enables it
+      # by default), as this workflow publishes and a cache can be written from
+      # any branch.
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
 
       - name: Install dependencies
         working-directory: site

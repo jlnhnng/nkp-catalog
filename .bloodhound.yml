@@ -1,0 +1,23 @@
+# Configuration for `nkp validate catalog-repository`.
+
+# Kubernetes versions the manifests are validated against
+# (has to match versions in https://github.com/yannh/kubernetes-json-schema)
+k8s_versions:
+  - 1.34.0
+
+# Use strict validation (reject unknown fields in resources)
+strict: true
+
+# Types to be skipped (e.g. certmanager.k8s.io/v1, or certmanager.k8s.io/v1/Certificate)
+skip_types:
+  - source.toolkit.fluxcd.io/v1/HelmRepository
+
+# Load additional CRDs (URLs of CRD yaml files) for custom resources used by applications
+additional_crds: []
+
+# Values for the substitution variables (e.g. ${releaseNamespace}) in the resources
+substitution_vars:
+  releaseNamespace: kommander
+  workspaceNamespace: workspace
+  # Set by NKP to the catalog application version, used in dashboard ConfigMaps
+  appVersion: 0.0.0
