@@ -5,6 +5,8 @@ GitHub release notes for the matching tag, so it must be headed `## [<tag>] - <Y
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 * [Open WebUI](applications/open-webui/19.0.0/) 19.0.0
