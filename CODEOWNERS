@@ -1,0 +1,4 @@
+# Maintainers review every change. Per-application owners can be added below
+# the default rule, e.g.:
+#   /applications/k10/ @some-user
+* @jlnhnng

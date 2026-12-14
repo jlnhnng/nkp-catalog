@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Browse the catalog
+    url: https://catalog.nkp-demo.dev
+    about: See all applications, their default values and installation instructions.

@@ -1,0 +1,140 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Flow, { type Lane } from "../components/Flow.astro";
+import LayerTree, { type Entry } from "../components/LayerTree.astro";
+import config from "../../catalog.config";
+
+const doc = `${config.repositoryUrl}/blob/${config.branch}/docs/ARCHITECTURE.md`;
+const registry = config.collectionUrl.replace("oci://", "").replace("/catalog/collection", "");
+
+const pipeline: Lane[] = [
+  {
+    title: "1. Publish",
+    caption: "GitHub Actions, on every push",
+    steps: [
+      { label: "Repository", detail: "applications/", tone: "source" },
+      { label: "Validate", detail: "nkp validate catalog-repository" },
+      { label: "Bundle", detail: "nkp create catalog-bundle" },
+      { label: "Push", detail: "nkp push bundle" },
+      { label: "OCI registry", detail: registry, tone: "artifact" },
+    ],
+  },
+  {
+    title: "2. Register",
+    caption: "Once, on the NKP management cluster",
+    steps: [
+      { label: "OCI registry", detail: registry, tone: "artifact" },
+      { label: "Catalog collection", detail: "nkp create catalog-collection", tone: "nkp" },
+      { label: "Applications UI", detail: "enable per workspace", tone: "nkp" },
+    ],
+  },
+  {
+    title: "Website",
+    caption: "Generated from the same files, does not affect clusters",
+    steps: [
+      { label: "Repository", detail: "applications/ + solutions/", tone: "source" },
+      { label: "Astro build" },
+      { label: "Static site", detail: config.siteUrl.replace("https://", ""), tone: "artifact" },
+    ],
+  },
+];
+
+const enable: Lane[] = [
+  {
+    title: "Enabling an application",
+    caption: "Flux does the work on the target clusters",
+    steps: [
+      { label: "AppDeployment", detail: "+ optional override values", tone: "nkp" },
+      { label: "Flux source", detail: "${releaseName}-source", tone: "nkp" },
+      { label: "Wrapper", detail: "Kustomization, ./helmrelease" },
+      { label: "HelmRelease", detail: "+ default values" },
+      { label: "Upstream chart", detail: "Kubernetes resources", tone: "artifact" },
+    ],
+  },
+];
+
+const entries: Entry[] = [
+  { path: "metadata.yaml", layer: "adapter", note: "What the NKP UI shows" },
+  { path: "kustomization.yaml", layer: "wrapper", note: "Entry point NKP renders" },
+  { path: "helmrelease.yaml", layer: "wrapper", note: "Hands over to ./helmrelease" },
+  { path: "helmrelease/kustomization.yaml", layer: "core", note: "Lists the files below" },
+  { path: "helmrelease/helmrelease.yaml", layer: "core", note: "Chart source and HelmRelease" },
+  { path: "helmrelease/cm.yaml", layer: "core", note: "Default values for the chart" },
+  { path: "dashboard.yaml", layer: "adapter", note: "Optional link on the NKP dashboard" },
+];
+---
+
+<Layout title="Architecture" description="How the NKP Community Catalog is built and how it reaches a cluster">
+  <article class="prose narrow">
+    <h1>Architecture</h1>
+    <p>
+      How the catalog is built and how it reaches an NKP cluster. This describes the catalog as it works
+      today, for the Nutanix Kubernetes Platform. The <a href={doc} rel="noopener">full document</a> has more
+      detail.
+    </p>
+
+    <h2>From repository to cluster</h2>
+    <p>
+      The repository is the single source of truth. CI validates it with the official NKP tooling, builds a
+      catalog bundle and publishes it to an OCI registry. An administrator registers that artifact once as a
+      catalog collection, and NKP then shows the applications in its UI. The website is generated from the
+      same files and does not affect what clusters receive.
+    </p>
+    <Flow lanes={pipeline} label="Flow from repository to NKP cluster and website" />
+
+    <h2>Anatomy of an application</h2>
+    <p>
+      An application is a folder named after the upstream chart version, for example
+      <code>applications/open-webui/19.0.0/</code>. Its files belong to three layers, and orange marks
+      what is specific to NKP:
+    </p>
+    <LayerTree root="applications/open-webui/19.0.0/" entries={entries} />
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Layer</th><th>What it does</th><th>NKP-specific</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="layer-pill layer-core">Flux core</span></td>
+            <td>Declares where the chart comes from and which default values to use. Plain Flux resources.</td>
+            <td><span class="no">No</span></td>
+          </tr>
+          <tr>
+            <td><span class="layer-pill layer-wrapper">Flux wrapper</span></td>
+            <td>A Flux Kustomization that applies the core and passes variables on.</td>
+            <td><span class="yes">Partly</span>, it relies on a source and variables NKP provides</td>
+          </tr>
+          <tr>
+            <td><span class="layer-pill layer-adapter">NKP adapter</span></td>
+            <td>Name, category, dependencies, licence tier and overview for the NKP UI, plus dashboard links.</td>
+            <td><span class="yes">Yes</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Charts are pulled from their upstream sources when an application is enabled. The catalog does not copy
+      or rebuild them, except for upstream projects that only publish plain manifests.
+    </p>
+
+    <h2>The contract with NKP</h2>
+    <p>
+      NKP renders the manifests with Flux variable substitution. It provides <code>$&#123;releaseName&#125;</code>,
+      <code>$&#123;releaseNamespace&#125;</code>, <code>$&#123;workspaceNamespace&#125;</code> and <code>$&#123;appVersion&#125;</code>,
+      and a Flux source named <code>$&#123;releaseName&#125;-source</code> that holds the application's files.
+    </p>
+    <Flow lanes={enable} label="What happens when an application is enabled" />
+
+    <h2>Solutions</h2>
+    <p>
+      <a href="/solutions/">Solutions</a> are compositions of catalog applications. They only exist on this
+      website, which validates them against the catalog and generates a manifest that enables all of their
+      applications. They are not part of the catalog collection.
+    </p>
+
+    <p>
+      <a class="button" href={doc} rel="noopener">Read the full architecture document</a>
+    </p>
+  </article>
+</Layout>

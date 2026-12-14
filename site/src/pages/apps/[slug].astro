@@ -1,0 +1,180 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AppIcon from "../../components/AppIcon.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import config from "../../../catalog.config";
+import {
+  categoryLabel,
+  getApplication,
+  getApplications,
+  requiredBy,
+  sourceUrl,
+  type Application,
+} from "../../lib/catalog";
+
+export function getStaticPaths() {
+  return getApplications().map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: Application };
+const dependencies = app.dependencies.map((slug) => ({ slug, app: getApplication(slug) }));
+const dependents = requiredBy(app);
+---
+
+<Layout title={app.displayName} description={app.description}>
+  <a class="back" href="/">All applications</a>
+
+  <header class="app-header">
+    <AppIcon app={app} size={72} />
+    <div>
+      <h1>{app.displayName}</h1>
+      <p class="tagline">{app.description}</p>
+      <div class="tags">
+        {app.categories.map((c) => <span class="tag">{categoryLabel(c)}</span>)}
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <article class="prose">
+      <Fragment set:html={app.overviewHtml} />
+
+      {
+        app.defaultValues && (
+          <section>
+            <h2>Default values</h2>
+            <p>
+              These values are applied by the catalog on top of the chart defaults. Override them when
+              enabling the application in NKP.
+            </p>
+            <CodeBlock code={app.defaultValues} lang="yaml" title="values.yaml" />
+          </section>
+        )
+      }
+
+      <section>
+        <h2>Enable in NKP</h2>
+        <ol>
+          <li>
+            Add the catalog collection to your management cluster (see <a href="/how-to/">How to</a>).
+          </li>
+          <li>In the NKP UI, open a workspace and go to <strong>Applications</strong>.</li>
+          <li>Find <strong>{app.displayName}</strong>, optionally add your own values, and enable it.</li>
+        </ol>
+      </section>
+    </article>
+
+    <aside class="sidebar">
+      <dl>
+        <dt>Version</dt>
+        <dd>{app.version}</dd>
+
+        {
+          app.chart && (
+            <>
+              <dt>Chart repository</dt>
+              <dd>
+                <code class="break">{app.chart.repository}</code>
+              </dd>
+              {app.chart.name && (
+                <>
+                  <dt>Chart name</dt>
+                  <dd>{app.chart.name}</dd>
+                </>
+              )}
+              {app.chart.version && (
+                <>
+                  <dt>Chart version</dt>
+                  <dd>{app.chart.version}</dd>
+                </>
+              )}
+            </>
+          )
+        }
+        {
+          !app.chart && (
+            <>
+              <dt>Packaging</dt>
+              <dd>Plain manifests</dd>
+            </>
+          )
+        }
+
+        <dt>Scope</dt>
+        <dd>{app.scope.join(", ") || "n/a"}</dd>
+
+        <dt>Licensing</dt>
+        <dd>{app.licensing.join(", ") || "n/a"}</dd>
+
+        <dt>Multiple instances</dt>
+        <dd>{app.allowMultipleInstances ? "Allowed" : "Not allowed"}</dd>
+
+        {
+          dependencies.length > 0 && (
+            <>
+              <dt>Depends on</dt>
+              <dd>
+                <ul>
+                  {dependencies.map((d) => (
+                    <li>{d.app ? <a href={`/apps/${d.slug}/`}>{d.app.displayName}</a> : d.slug}</li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )
+        }
+
+        {
+          dependents.length > 0 && (
+            <>
+              <dt>Required by</dt>
+              <dd>
+                <ul>
+                  {dependents.map((d) => (
+                    <li>
+                      <a href={`/apps/${d.slug}/`}>{d.displayName}</a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )
+        }
+
+        {
+          app.versions.length > 1 && (
+            <>
+              <dt>Other versions</dt>
+              <dd>
+                <ul>
+                  {app.versions.slice(1).map((v) => (
+                    <li>
+                      <a href={sourceUrl(app, v)} rel="noopener">{v}</a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )
+        }
+      </dl>
+
+      <a class="button" href={sourceUrl(app)} rel="noopener">View source on GitHub</a>
+
+      <details class="files">
+        <summary>Files ({app.files.length})</summary>
+        <ul>
+          {
+            app.files.map((f) => (
+              <li>
+                <a href={`${config.repositoryUrl}/blob/${config.branch}/applications/${app.slug}/${app.version}/${f}`} rel="noopener">
+                  {f}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </aside>
+  </div>
+</Layout>

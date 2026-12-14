@@ -1,0 +1,93 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    ---
+    global:
+      # Must be overridden with a hostname resolving to the NKP Traefik ingress
+      domain: localhost
+      
+    configs:
+      params:
+        # So we can use Traefik TLS termination
+        server.insecure: true
+        # For ingress on a subpath
+        server.rootpath: /argo-cd
+        server.basehref: /argo-cd
+      # So applications have a health check and can therefore be included in sync waves
+      # See https://argo-cd.readthedocs.io/en/stable/operator-manual/health/
+      cm:
+        # The chart defaults these to https://<global.domain>, without the
+        # subpath. SSO callbacks (<url>/auth/callback, <url>/api/dex/callback)
+        # and status badge links are built from them, so they must include it.
+        # The chart renders both through tpl, so they follow global.domain.
+        url: "https://{{ .Values.global.domain }}/argo-cd"
+        statusbadge.url: "https://{{ .Values.global.domain }}/argo-cd/"
+        resource.customizations.health.argoproj.io_Application: |
+          hs = {}
+          hs.status = "Progressing"
+          hs.message = ""
+          if obj.status ~= nil then
+            if obj.status.health ~= nil then
+              hs.status = obj.status.health.status
+              if obj.status.health.message ~= nil then
+                hs.message = obj.status.health.message
+              end
+            end
+          end
+          return hs
+        statusbadge.enabled: true  
+
+    server:
+      metrics:
+        enabled: true
+      ingress:
+        enabled: true
+        ingressClassName: kommander-traefik
+        annotations:
+          traefik.ingress.kubernetes.io/router.tls: "true"
+        path: /argo-cd
+
+    # Metrics support
+    controller:
+      metrics:
+        enabled: true
+    applicationSet:
+      metrics:
+        enabled: true 
+    dex:
+      metrics:
+        enabled: true
+    redis:
+      metrics:
+        enabled: true
+    repoServer:
+      metrics:
+        enabled: true
+    notifications:
+      metrics:
+        enabled: true
+
+    # NKP dashboard link. Created through the chart rather than as a static
+    # manifest so the link can follow global.domain (the ingress only matches
+    # that host). The chart renders extraObjects through tpl. A map is used
+    # rather than a list, so additional extraObjects in user values are merged
+    # instead of replacing this.
+    extraObjects:
+      nkp-dashboard-link:
+        apiVersion: v1
+        kind: ConfigMap
+        metadata:
+          name: argo-cd-dashboard-link
+          namespace: ${releaseNamespace}
+          labels:
+            kommander.d2iq.io/application: argo-cd
+        data:
+          dashboardLink: "https://{{ .Values.global.domain }}/argo-cd/"
+          docsLink: "https://argo-cd.readthedocs.io/en/stable/"
+          name: Argo CD
+          version: "${appVersion}"

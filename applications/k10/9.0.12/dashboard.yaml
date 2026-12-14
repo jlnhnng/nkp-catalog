@@ -1,0 +1,13 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k10-dashboard-info
+  namespace: ${workspaceNamespace}
+  labels:
+    kommander.d2iq.io/application: k10
+data:
+  dashboardLink: "/k10/"
+  docsLink: "https://docs.kasten.io/"
+  name: Kasten K10
+  version: "${appVersion}"

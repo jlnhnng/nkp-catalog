@@ -1,0 +1,61 @@
+schema: catalog.nkp.nutanix.com/v1/application-metadata
+allowMultipleInstances: false
+category:
+- tools
+description: Workflow automation platform
+displayName: n8n
+licensing:
+- Ultimate
+scope:
+- workspace
+overview: |-
+  ## Overview
+  n8n is a workflow automation platform that connects services and APIs with a visual editor, and supports AI agent workflows.
+
+  > **Licensing and packaging notice.** n8n is distributed under the [Sustainable Use License](https://docs.n8n.io/sustainable-use-license/) ("fair-code"), which is source-available but is **not** an OSI-approved open source licence and restricts some commercial uses. Review it before use. n8n does not publish an official Helm chart: this application uses the **community-maintained** [8gears n8n Helm chart](https://github.com/8gears/n8n-helm-chart) (Apache-2.0).
+
+  This application deploys a single n8n instance with its default SQLite database on a 5Gi persistent volume from the default StorageClass. n8n is exposed via an Ingress on the NKP Traefik ingress controller, which terminates TLS.
+
+  ## Required values
+  ### Hostname
+
+  n8n needs its own FQDN that resolves in DNS (or local hosts files etc.) to the external IP of the NKP Traefik ingress controller. Find that IP with:
+
+  ```
+  kubectl get svc -A | grep kommander-traefik
+  ```
+
+  The chart does not derive n8n's settings from the ingress, so you **must** set the hostname in **three** places:
+
+  ```
+  ingress:
+    hosts:
+    - host: <YOUR HOSTNAME>
+      paths:
+      - path: /
+        pathType: Prefix
+  main:
+    config:
+      n8n:
+        host: <YOUR HOSTNAME>
+        editor_base_url: https://<YOUR HOSTNAME>
+      webhook_url: https://<YOUR HOSTNAME>/
+  ```
+
+  The defaults use `n8n.example.com`. Once deployed, browse to `https://<YOUR HOSTNAME>`, or use the link on the NKP dashboard, which is built from `ingress.hosts`.
+
+  ## Initial account
+  There is no default username or password. n8n asks you to create the owner account the first time you open the UI, so do this as soon as the service is reachable.
+
+  ## Encryption key
+  n8n encrypts stored credentials with an encryption key. If none is set, n8n generates one and keeps it on the persistent volume. To manage it yourself, set `main.secret.n8n.encryption_key`, preferably from a secret store rather than plain values.
+
+  ## Production use
+  The defaults suit evaluation. For production, use an external PostgreSQL database (`main.config.db.type: postgresdb`) and consider queue mode with workers, which the chart supports through its Valkey dependency. See the chart documentation for details.
+
+  Source code and documentation can be found here:
+
+  * <https://docs.n8n.io/hosting/>
+  * <https://github.com/n8n-io/n8n>
+  * <https://github.com/8gears/n8n-helm-chart>
+icon: PHN2ZyBmaWxsPSIjRUE0QjcxIiB2aWV3Qm94PSIwIDAgMjQwIDk2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNNDggOTZDNTIuNSA5NiA1NCA5NC41IDU0IDkwVjc4QzU0IDYwIDYwIDU0IDc4IDU0SDkwQzEwOCA1NCAxMTQgNjAgMTE0IDc4VjkwQzExNCA5NC41IDExNS41IDk2IDEyMCA5NkMxMjQuNSA5NiAxMjYgOTQuNSAxMjYgOTBWNzhDMTI2IDYwIDEzMiA1NCAxNTAgNTRIMTYyQzE4MCA1NCAxODYgNjAgMTg2IDc4VjkwQzE4NiA5NC41IDE4Ny41IDk2IDE5MiA5NkMxOTYuNSA5NiAxOTggOTQuNSAxOTggOTBWNzhDMTk4IDYwIDIwNCA1NCAyMjIgNTRIMjM0QzIzOC41IDU0IDI0MCA1Mi41IDI0MCA0OEMyNDAgNDMuNSAyMzguNSA0MiAyMzQgNDJIMjIyQzIwNCA0MiAxOTggMzYgMTk4IDE4VjZDMTk4IDEuNSAxOTYuNSAwIDE5MiAwQzE4Ny41IDAgMTg2IDEuNSAxODYgNlYxOEMxODYgMzYgMTgwIDQyIDE2MiA0MkgxNTBDMTMyIDQyIDEyNiAzNiAxMjYgMThWNkMxMjYgMS41IDEyNC41IDAgMTIwIDBDMTE1LjUgMCAxMTQgMS41IDExNCA2VjE4QzExNCAzNiAxMDggNDIgOTAgNDJINzhDNjAgNDIgNTQgMzYgNTQgMThWNkM1NCAxLjUgNTIuNSAwIDQ4IDBDNDMuNSAwIDQyIDEuNSA0MiA2VjE4QzQyIDM2IDM2IDQyIDE4IDQySDZDMS41IDQyIDAgNDMuNSAwIDQ4QzAgNTIuNSAxLjUgNTQgNiA1NEgxOEMzNiA1NCA0MiA2MCA0MiA3OFY5MEM0MiA5NC41IDQzLjUgOTYgNDggOTZaIi8+Cjwvc3ZnPgo=

@@ -1,0 +1,39 @@
+---
+import Layout from "../layouts/Layout.astro";
+import config from "../../catalog.config";
+---
+
+<Layout title="Contribute">
+  <article class="prose narrow">
+    <h1>Contribute</h1>
+    <p>
+      This catalog is maintained by the community. New applications, version bumps and fixes are welcome
+      as pull requests.
+    </p>
+
+    <h2>Ways to help</h2>
+    <ul>
+      <li>
+        <a href={`${config.repositoryUrl}/issues/new/choose`} rel="noopener">Request an application</a> you
+        would like to see in the catalog.
+      </li>
+      <li>Add a new application or a new version of an existing one.</li>
+      <li>Improve default values, documentation or the website.</li>
+      <li>Test applications on your NKP clusters and report what works and what doesn't.</li>
+    </ul>
+
+    <h2>How it works</h2>
+    <p>
+      Each application lives in <code>applications/&lt;name&gt;/&lt;version&gt;/</code> with a
+      <code>metadata.yaml</code> and Flux manifests, usually a <code>HelmRelease</code> pointing at the
+      upstream chart. Every pull request is validated with the official NKP tooling. Once merged, the catalog
+      collection is rebuilt and published automatically.
+    </p>
+
+    <p>
+      <a class="button" href={`${config.repositoryUrl}/blob/${config.branch}/CONTRIBUTING.md`} rel="noopener">
+        Read the contributing guide
+      </a>
+    </p>
+  </article>
+</Layout>

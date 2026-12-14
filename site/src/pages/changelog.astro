@@ -1,0 +1,13 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { changelogHtml } from "../lib/catalog";
+
+const html = changelogHtml();
+---
+
+<Layout title="Changelog">
+  <article class="prose narrow">
+    <h1>Changelog</h1>
+    {html ? <Fragment set:html={html} /> : <p>No releases yet.</p>}
+  </article>
+</Layout>

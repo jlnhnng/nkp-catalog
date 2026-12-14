@@ -1,0 +1,13 @@
+# gitleaks configuration, used by the gitleaks job in .github/workflows/catalog.yml.
+# All of gitleaks' default rules apply, with only the narrow exceptions below.
+
+[extend]
+useDefault = true
+
+# Documentation examples in application overviews use angle-bracket
+# placeholders for credentials, e.g. curl -u "elastic:<PASSWORD>".
+[[allowlists]]
+description = "Placeholder credentials in documentation examples"
+targetRules = ["curl-auth-user"]
+regexTarget = "secret"
+regexes = ['''^["']?[^:"']*:<[A-Za-z0-9_ -]+>["']?$''']

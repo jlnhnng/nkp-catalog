@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a problem with a catalog application or the website
+labels: ["bug"]
+body:
+  - type: input
+    id: application
+    attributes:
+      label: Application and version
+      placeholder: e.g. k10 9.0.5
+    validations:
+      required: true
+  - type: input
+    id: nkp
+    attributes:
+      label: NKP version and infrastructure
+      placeholder: e.g. NKP 2.18 on Nutanix AHV
+    validations:
+      required: true
+  - type: input
+    id: catalog-tag
+    attributes:
+      label: Catalog collection tag
+      placeholder: e.g. 0.1.0 or main
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include relevant output from `kubectl get helmrelease,kustomization -A` or the NKP UI.
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values used
+      description: Any values you overrode when enabling the application. Remove secrets first.
+      render: yaml

@@ -1,0 +1,176 @@
+---
+// A horizontal pipeline of steps, optionally split into titled lanes.
+// Pure HTML and CSS, so it follows the light and dark theme and needs no JavaScript.
+export interface Step {
+  label: string;
+  detail?: string;
+  // source: files in Git, step: a process, artifact: a published output, nkp: runs on the cluster
+  tone?: "source" | "step" | "artifact" | "nkp";
+}
+
+export interface Lane {
+  title: string;
+  caption?: string;
+  steps: Step[];
+}
+
+interface Props {
+  lanes: Lane[];
+  label: string;
+}
+
+const { lanes, label } = Astro.props;
+---
+
+<figure class="flow" aria-label={label}>
+  {
+    lanes.map((lane) => (
+      <section class="lane">
+        <header>
+          <h4>{lane.title}</h4>
+          {lane.caption && <p>{lane.caption}</p>}
+        </header>
+        <ol>
+          {lane.steps.map((step, i) => (
+            <>
+              {i > 0 && <li class="arrow" aria-hidden="true" />}
+              <li class={`step tone-${step.tone ?? "step"}`}>
+                <strong>{step.label}</strong>
+                {step.detail && <code>{step.detail}</code>}
+              </li>
+            </>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</figure>
+
+<style>
+  .flow {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.25rem 0 1.75rem;
+    padding: 0;
+  }
+
+  .lane {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .lane header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .lane h4 {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .lane header p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .step {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--border));
+    border-top: 3px solid var(--tone);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tone) 7%, var(--surface));
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .step strong {
+    font-weight: 650;
+  }
+
+  .step code {
+    padding: 0;
+    background: none;
+    font-size: 0.72rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .tone-source {
+    --tone: var(--source);
+  }
+  .tone-step {
+    --tone: var(--step);
+  }
+  .tone-artifact {
+    --tone: var(--artifact);
+  }
+  .tone-nkp {
+    --tone: var(--nkp);
+  }
+
+  .arrow {
+    flex: 0 0 1.5rem;
+    position: relative;
+    align-self: center;
+    height: 2px;
+    background: var(--border);
+  }
+
+  .arrow::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -4px;
+    border: 5px solid transparent;
+    border-left: 7px solid var(--muted);
+    border-right: 0;
+  }
+
+  @media (max-width: 760px) {
+    ol {
+      flex-direction: column;
+    }
+
+    .arrow {
+      flex-basis: 1.25rem;
+      width: 2px;
+      height: auto;
+      align-self: center;
+    }
+
+    .arrow::after {
+      right: auto;
+      left: -4px;
+      top: auto;
+      bottom: -1px;
+      border: 5px solid transparent;
+      border-top: 7px solid var(--muted);
+      border-bottom: 0;
+    }
+  }
+</style>

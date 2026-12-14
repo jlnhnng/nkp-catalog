@@ -1,0 +1,33 @@
+# A solution is a composition of applications from this catalog. See
+# CONTRIBUTING.md for the format. Solutions are shown on the website; they
+# are not part of the NKP catalog collection.
+name: Agent platform
+description: Run AI agents in policy-controlled sandboxes, with a chat interface and telemetry.
+overview: |-
+  A starting point for running autonomous AI agents on NKP:
+
+  * **Agent Sandbox** and **NVIDIA OpenShell** run agents in isolated, policy-controlled sandboxes.
+  * **Open WebUI** provides a chat interface, with a bundled Ollama for running models in the cluster.
+  * The **OpenTelemetry Operator** and **Collector** receive traces, metrics and logs from the agent workloads.
+
+  ## Before you start
+
+  * Register the catalog collection on your management cluster, see the [how-to guide](/how-to/).
+  * The cluster network plugin must enforce Kubernetes `NetworkPolicy` for both ingress and egress, or sandboxes can bypass OpenShell's network policy. Verify this before enabling the solution.
+  * Open WebUI needs its own hostname that resolves to the NKP Traefik ingress controller. Set `ingress.host` below to yours.
+  * OpenShell is pre-1.0 software, so treat this solution as an evaluation setup rather than a production one.
+
+  ## What you get
+
+  The applications are enabled in the order listed. OpenShell declares Agent Sandbox as a dependency, so Agent Sandbox comes first. Nothing is exported by the collector until you add an exporter to its configuration, see the OpenTelemetry Collector application.
+apps:
+  - app: agent-sandbox
+    note: Cluster-wide CRDs and controller. Enable once per cluster.
+  - app: openshell
+  - app: open-webui
+    note: Set ingress.host to a hostname that resolves to the NKP Traefik ingress controller.
+    values: |-
+      ingress:
+        host: chat.example.com
+  - app: opentelemetry-operator
+  - app: opentelemetry-collector

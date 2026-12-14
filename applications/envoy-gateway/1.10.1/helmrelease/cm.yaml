@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    ---
+    # Install the Envoy Gateway CRDs and the Gateway API CRDs. Set this to
+    # false if the Gateway API CRDs are already managed on the cluster, to
+    # avoid two owners for the same CRDs.
+    crds:
+      enabled: true

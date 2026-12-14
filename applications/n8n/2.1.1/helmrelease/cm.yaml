@@ -1,0 +1,57 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    ---
+    # Expose via the NKP Traefik ingress, which terminates TLS.
+    # The hostname below must be customised, and the same hostname must also be
+    # set in main.config below (the chart does not template its config).
+    ingress:
+      enabled: true
+      className: kommander-traefik
+      annotations:
+        traefik.ingress.kubernetes.io/router.tls: "true"
+      hosts:
+      - host: n8n.example.com
+        paths:
+        - path: /
+          pathType: Prefix
+
+    main:
+      config:
+        n8n:
+          # Must match the ingress host
+          host: n8n.example.com
+          protocol: https
+          editor_base_url: https://n8n.example.com
+          # One reverse proxy (Traefik) in front of n8n
+          proxy_hops: "1"
+        # Must match the ingress host, used for generated webhook URLs
+        webhook_url: https://n8n.example.com/
+      # Without persistence, workflows and credentials are lost when the pod restarts
+      persistence:
+        enabled: true
+        type: dynamic
+        size: 5Gi
+
+    # NKP dashboard link, created through the chart so it can follow the
+    # ingress host. extraTemplateManifests is rendered with the chart values,
+    # and is used instead of extraManifests so that one stays free for user values.
+    extraTemplateManifests:
+    - |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: n8n-dashboard-link
+        namespace: ${releaseNamespace}
+        labels:
+          kommander.d2iq.io/application: n8n
+      data:
+        dashboardLink: "https://{{ (index .Values.ingress.hosts 0).host }}/"
+        docsLink: "https://docs.n8n.io/"
+        name: n8n
+        version: "${appVersion}"

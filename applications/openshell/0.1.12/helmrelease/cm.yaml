@@ -1,0 +1,19 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    ---
+    # Sandbox workloads must not be able to reach the network directly, so the
+    # chart's NetworkPolicies stay enabled. They only take effect if the
+    # cluster CNI enforces ingress and egress NetworkPolicy.
+    networkPolicy:
+      enabled: true
+
+    # Anonymous, operational-category telemetry sent to the OpenShell project.
+    # Set to false to disable it.
+    server:
+      telemetryEnabled: true

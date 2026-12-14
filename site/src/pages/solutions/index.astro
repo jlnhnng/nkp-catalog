@@ -1,0 +1,51 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AppIcon from "../../components/AppIcon.astro";
+import PreviewNotice from "../../components/PreviewNotice.astro";
+import config from "../../../catalog.config";
+import { getSolutions } from "../../lib/solutions";
+
+const solutions = getSolutions();
+---
+
+<Layout title="Solutions" description="Ready-made compositions of catalog applications">
+  <section class="hero">
+    <h1>
+      Solutions
+      {config.solutionsPreview && <span class="badge-preview large">Preview</span>}
+    </h1>
+    <p class="tagline">Ready-made compositions of catalog applications</p>
+    <p class="intro">
+      A solution combines several applications from this catalog, in the order they should be enabled, with
+      recommended values for each. Every solution page offers a manifest that enables all of its applications at
+      once.
+    </p>
+  </section>
+
+  <PreviewNotice />
+
+  {
+    solutions.length === 0 ? (
+      <p class="empty">No solutions yet.</p>
+    ) : (
+      <div class="grid">
+        {solutions.map((s) => (
+          <a class="app-card" href={`/solutions/${s.slug}/`}>
+            <div class="app-card-head">
+              <div>
+                <h3>{s.name}</h3>
+                <span class="version">{s.apps.length} applications</span>
+              </div>
+            </div>
+            <p>{s.description}</p>
+            <div class="icon-row">
+              {s.apps.map(({ app }) => (
+                <AppIcon app={app} size={28} />
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    )
+  }
+</Layout>

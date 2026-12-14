@@ -1,0 +1,58 @@
+schema: catalog.nkp.nutanix.com/v1/application-metadata
+allowMultipleInstances: false
+category:
+- observability
+description: Kubernetes operator for OpenTelemetry collectors and auto-instrumentation
+displayName: OpenTelemetry Operator
+licensing:
+- Ultimate
+scope:
+- workspace
+overview: |-
+  ## Overview
+  The OpenTelemetry Operator manages OpenTelemetry Collectors and workload auto-instrumentation through Kubernetes custom resources (`OpenTelemetryCollector`, `Instrumentation`, `OpAMPBridge` and `TargetAllocator`).
+
+  This application installs the operator and its CustomResourceDefinitions from the official OpenTelemetry Helm chart. The collector image defaults to the Kubernetes distribution of the OpenTelemetry Collector.
+
+  ## Certificates
+  The operator's admission webhooks need a TLS certificate. By default this application lets the chart generate a self-signed certificate, so **cert-manager is not required**. To use cert-manager instead, set:
+
+  ```
+  admissionWebhooks:
+    certManager:
+      enabled: true
+    autoGenerateCert:
+      enabled: false
+  ```
+
+  ## Usage
+  Once running, create an `OpenTelemetryCollector` resource, for example:
+
+  ```
+  apiVersion: opentelemetry.io/v1beta1
+  kind: OpenTelemetryCollector
+  metadata:
+    name: demo
+  spec:
+    config:
+      receivers:
+        otlp:
+          protocols:
+            grpc: {}
+      exporters:
+        debug: {}
+      service:
+        pipelines:
+          traces:
+            receivers: [otlp]
+            exporters: [debug]
+  ```
+
+  If you only need a standalone collector without the operator, use the OpenTelemetry Collector application in this catalog instead.
+
+  Source code and documentation can be found here:
+
+  * <https://opentelemetry.io/docs/platforms/kubernetes/operator/>
+  * <https://github.com/open-telemetry/opentelemetry-operator>
+  * <https://github.com/open-telemetry/opentelemetry-helm-charts/tree/main/charts/opentelemetry-operator>
+icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHJvbGU9ImltZyIgdmlld0JveD0iLTEyLjcwIC0xMi43MCAxMDI0LjQwIDEwMjQuNDAiPjxzdHlsZT5zdmcge2VuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgMTAwMCAxMDAwfTwvc3R5bGU+PHBhdGggZmlsbD0iI2Y1YTgwMCIgZD0iTTUyOC43IDU0NS45Yy00MiA0Mi00MiAxMTAuMSAwIDE1Mi4xczExMC4xIDQyIDE1Mi4xIDAgNDItMTEwLjEgMC0xNTIuMS0xMTAuMS00Mi0xNTIuMSAwem0xMTMuNyAxMTMuOGMtMjAuOCAyMC44LTU0LjUgMjAuOC03NS4zIDAtMjAuOC0yMC44LTIwLjgtNTQuNSAwLTc1LjMgMjAuOC0yMC44IDU0LjUtMjAuOCA3NS4zIDAgMjAuOCAyMC43IDIwLjggNTQuNSAwIDc1LjN6bTM2LjYtNjQzbC02NS45IDY1LjljLTEyLjkgMTIuOS0xMi45IDM0LjEgMCA0N2wyNTcuMyAyNTcuM2MxMi45IDEyLjkgMzQuMSAxMi45IDQ3IDBsNjUuOS02NS45YzEyLjktMTIuOSAxMi45LTM0LjEgMC00N0w3MjUuOSAxNi43Yy0xMi45LTEyLjktMzQtMTIuOS00Ni45IDB6TTIxNy4zIDg1OC44YzExLjctMTEuNyAxMS43LTMwLjggMC00Mi41bC0zMy41LTMzLjVjLTExLjctMTEuNy0zMC44LTExLjctNDIuNSAwTDcyLjEgODUybC0uMS4xLTE5LTE5Yy0xMC41LTEwLjUtMjcuNi0xMC41LTM4IDAtMTAuNSAxMC41LTEwLjUgMjcuNiAwIDM4bDExNCAxMTRjMTAuNSAxMC41IDI3LjYgMTAuNSAzOCAwczEwLjUtMjcuNiAwLTM4bC0xOS0xOSAuMS0uMSA2OS4yLTY5LjJ6Ii8+PHBhdGggZmlsbD0iIzQyNWNjNyIgZD0iTTU2NS45IDIwNS45TDQxOS41IDM1Mi4zYy0xMyAxMy0xMyAzNC40IDAgNDcuNGw5MC40IDkwLjRjNjMuOS00NiAxNTMuNS00MC4zIDIxMSAxNy4ybDczLjItNzMuMmMxMy0xMyAxMy0zNC40IDAtNDcuNEw2MTMuMyAyMDUuOWMtMTMtMTMuMS0zNC40LTEzLjEtNDcuNCAwem0tOTQgMzIyLjNsLTUzLjQtNTMuNGMtMTIuNS0xMi41LTMzLTEyLjUtNDUuNSAwTDE4NC43IDY2My4yYy0xMi41IDEyLjUtMTIuNSAzMyAwIDQ1LjVsMTA2LjcgMTA2LjdjMTIuNSAxMi41IDMzIDEyLjUgNDUuNSAwTDQ1OCA2OTQuMWMtMjUuNi01Mi45LTIxLTExNi44IDEzLjktMTY1Ljl6Ii8+PC9zdmc+

@@ -1,0 +1,95 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import AppIcon from "../../../components/AppIcon.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import PreviewNotice from "../../../components/PreviewNotice.astro";
+import config from "../../../../catalog.config";
+import { appDeploymentsYaml, getSolutions, type Solution } from "../../../lib/solutions";
+
+export function getStaticPaths() {
+  return getSolutions().map((solution) => ({ params: { slug: solution.slug }, props: { solution } }));
+}
+
+const { solution } = Astro.props as { solution: Solution };
+const manifestPath = `/solutions/${solution.slug}/appdeployments.yaml`;
+const manifestUrl = `${config.siteUrl}${manifestPath}`;
+const manifest = appDeploymentsYaml(solution);
+---
+
+<Layout title={solution.name} description={solution.description}>
+  <a class="back" href="/solutions/">All solutions</a>
+
+  <header class="app-header">
+    <div>
+      <h1>
+        {solution.name}
+        {config.solutionsPreview && <span class="badge-preview large">Preview</span>}
+      </h1>
+      <p class="tagline">{solution.description}</p>
+    </div>
+  </header>
+
+  <PreviewNotice />
+
+  <div class="app-layout">
+    <article class="prose">
+      <Fragment set:html={solution.overviewHtml} />
+
+      <section>
+        <h2>Applications</h2>
+        <p>Enable the applications in this order. Each links to its own page for details and required values.</p>
+        <ol class="solution-apps">
+          {
+            solution.apps.map(({ app, note, values }) => (
+              <li>
+                <div class="solution-app-head">
+                  <AppIcon app={app} size={32} />
+                  <div>
+                    <a href={`/apps/${app.slug}/`}>
+                      <strong>{app.displayName}</strong>
+                    </a>
+                    <span class="version">v{app.version}</span>
+                  </div>
+                </div>
+                {note && <p class="solution-note">{note}</p>}
+                {values && <CodeBlock code={values} lang="yaml" title="Recommended values" />}
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section>
+        <h2>Enable the whole solution</h2>
+        <p>
+          The manifest below creates an <code>AppDeployment</code> for each application, with an override
+          ConfigMap where the solution sets values. Download it, edit the values and the namespace if needed,
+          and apply it to the management cluster:
+        </p>
+        <CodeBlock code={`curl -fsSLO ${manifestUrl}\nkubectl apply -f appdeployments.yaml`} />
+        <p>
+          <a class="button" href={manifestPath} download>Download appdeployments.yaml</a>
+        </p>
+        <details class="files">
+          <summary>Show the manifest</summary>
+          <CodeBlock code={manifest} lang="yaml" title="appdeployments.yaml" />
+        </details>
+        <p>
+          Resources go into the <code>{config.solutionsNamespace}</code> namespace, which belongs to the{" "}
+          <code>{config.workspace}</code> workspace used in the install instructions. To enable the solution in
+          another workspace, change the namespace to that workspace's namespace.
+        </p>
+      </section>
+    </article>
+
+    <aside class="sidebar">
+      <dl>
+        <dt>Applications</dt>
+        <dd>{solution.apps.length}</dd>
+        <dt>Status</dt>
+        <dd>{config.solutionsPreview ? "Preview" : "Stable"}</dd>
+      </dl>
+      <a class="button" href="/how-to/">Install the catalog first</a>
+    </aside>
+  </div>
+</Layout>

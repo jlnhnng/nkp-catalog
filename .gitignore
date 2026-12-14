@@ -1,0 +1,7 @@
+*.tar
+.DS_Store
+
+# Site build output and dependencies
+node_modules/
+site/dist/
+site/.astro/

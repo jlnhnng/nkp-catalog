@@ -1,0 +1,85 @@
+---
+import Layout from "../layouts/Layout.astro";
+import AppCard from "../components/AppCard.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import config from "../../catalog.config";
+import { categoryLabel, getApplications, getCategories, installCommand, releaseTag } from "../lib/catalog";
+
+const apps = getApplications();
+const categories = getCategories();
+const tag = releaseTag();
+---
+
+<Layout>
+  <section class="hero">
+    <h1>{config.title}</h1>
+    <p class="tagline">{config.tagline}</p>
+    <p class="intro">{config.intro}</p>
+    <div class="hero-meta">
+      <span class="pill">{apps.length} applications</span>
+      {tag && <span class="pill">Release {tag}</span>}
+      <span class="pill">NKP {config.nkpMinVersion}+ Ultimate</span>
+    </div>
+    <div class="hero-install">
+      <CodeBlock code={installCommand()} />
+      <a class="more" href="/how-to/">Full installation guide</a>
+    </div>
+  </section>
+
+  <section class="catalog">
+    <aside class="catalog-sidebar">
+      <h2>Browse by category</h2>
+      <div class="category-list" role="group" aria-label="Filter by category">
+        <button type="button" class="category active" data-category="">
+          <span>All applications</span>
+          <span class="count">{apps.length}</span>
+        </button>
+        {
+          categories.map(([c, n]) => (
+            <button type="button" class="category" data-category={c}>
+              <span>{categoryLabel(c)}</span>
+              <span class="count">{n}</span>
+            </button>
+          ))
+        }
+      </div>
+    </aside>
+
+    <div class="catalog-main">
+      <input type="search" id="search" placeholder="Search applications" aria-label="Search applications" />
+      <div class="grid" id="grid">
+        {apps.map((app) => <AppCard app={app} />)}
+      </div>
+      <p class="empty" id="empty" hidden>No applications match your search.</p>
+    </div>
+  </section>
+
+  <script>
+    const search = document.querySelector<HTMLInputElement>("#search")!;
+    const chips = [...document.querySelectorAll<HTMLButtonElement>("[data-category]")];
+    const cards = [...document.querySelectorAll<HTMLElement>("[data-app-card]")];
+    const empty = document.querySelector<HTMLElement>("#empty")!;
+    let category = "";
+
+    function apply() {
+      const q = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const matchesText = !q || card.dataset.search!.includes(q);
+        const matchesCategory = !category || card.dataset.categories!.split(" ").includes(category);
+        card.hidden = !(matchesText && matchesCategory);
+        if (!card.hidden) visible++;
+      }
+      empty.hidden = visible > 0;
+    }
+
+    search.addEventListener("input", apply);
+    for (const chip of chips) {
+      chip.addEventListener("click", () => {
+        category = chip.dataset.category ?? "";
+        chips.forEach((c) => c.classList.toggle("active", c === chip));
+        apply();
+      });
+    }
+  </script>
+</Layout>

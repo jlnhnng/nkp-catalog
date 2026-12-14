@@ -1,0 +1,28 @@
+name: Application request
+description: Suggest an application to add to the catalog
+labels: ["application-request"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Application
+      placeholder: e.g. Argo CD
+    validations:
+      required: true
+  - type: input
+    id: chart
+    attributes:
+      label: Upstream Helm chart
+      description: Repository URL or OCI reference, if one exists
+      placeholder: oci://ghcr.io/argoproj/argo-helm/argo-cd
+  - type: textarea
+    id: why
+    attributes:
+      label: Use case
+      description: What would you use it for on NKP?
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'm willing to open a pull request for this

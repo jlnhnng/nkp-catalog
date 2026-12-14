@@ -1,0 +1,33 @@
+schema: catalog.nkp.nutanix.com/v1/application-metadata
+allowMultipleInstances: false
+category:
+- tools
+description: Kubernetes SIG Agent Sandbox controller and CRDs
+displayName: Agent Sandbox
+licensing:
+- Ultimate
+scope:
+- workspace
+overview: |-
+  ## Overview
+  Agent Sandbox is a Kubernetes SIG Apps project that provides a `Sandbox` custom resource for running isolated, stateful, singleton workloads such as AI agent runtimes.
+
+  This application installs the upstream release manifest (`sandbox.yaml`, v1.0.14) unchanged:
+
+  * the `sandboxes.agents.x-k8s.io` CustomResourceDefinition
+  * the Agent Sandbox controller, in the `agent-sandbox-system` namespace
+  * its ServiceAccount, ClusterRole and ClusterRoleBinding
+
+  It is a prerequisite of the OpenShell application in this catalog, which declares it as a dependency.
+
+  ## Cluster-wide resources
+  The CRD and the controller are cluster-scoped or live in a fixed namespace, so only enable this application **once per cluster**, regardless of how many workspaces you use.
+
+  ## Updating
+  The manifest in this application is a vendored copy of the upstream release asset. To update it, replace `sandbox.yaml` with the asset of a newer release and add a new version folder.
+
+  Source code and documentation can be found here:
+
+  * <https://agent-sandbox.sigs.k8s.io>
+  * <https://github.com/kubernetes-sigs/agent-sandbox>
+icon: PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NTIuMDEgNjM3Ljc5Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzZkMjhkOTt9PC9zdHlsZT48L2RlZnM+PGcgaWQ9IkxheWVyXzEtMiI+PHBvbHlnb24gY2xhc3M9ImNscy0xIiBwb2ludHM9IjMzNi4zMiA0MDMuNjQgMzM1Ljk0IDQwMy43OCAxNDIuMjcgMzI3LjQ4IDE0Mi4wOCAzNTYuNDEgMzE3LjE4IDQyNC40MiAzMzUuNzUgNDMxLjYzIDM1OC41MSA0MjIuOTQgNTI5Ljc5IDM1Ni40MSA1MjkuOTggMzI3LjQ4IDMzNi4zMiA0MDMuNzggMzM2LjMyIDQwMy42NCIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTMzNS43NSwzNTkuM2wyMi43Ni04LjcyLDE0Mi4wNC01NS4zNi0xNjQuNjEtNjguNTYtMTY0LjYxLDY4LjU2LDE0NS44NSw1Ni44NSwxOC41Nyw3LjI0Wk0yMTAuNzYsMjk1LjA4bDEyNC42OC00Ny44di0uMDlsLjEyLjA1LjEyLS4wNXYuMDlsMTI0LjY4LDQ3LjgtMzQuMDgsMTMuODEtOTAuNzItMzUuNjQtOTAuNzIsMzUuNjQtMzQuMDgtMTMuODFaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjUwLjczLDM4OC4zMWwtNTEuMTItMjM3LjI4Yy0zLjctMTcuMTUtMTUuMDctMzEuNjQtMzAuODQtMzkuMjhMMzQ5Ljg2LDUuNjljLTE1LjkzLTcuNzItMzQuNTUtNy41OC01MC4zNi4zOUw4NS4wMSwxMTQuMTNjLTE1LjA2LDcuNTktMjUuOTgsMjEuNDctMjkuODMsMzcuOUwxLjUsMzgxLjJjLTQuMDYsMTcuMzMuMiwzNS41NiwxMS41MSw0OS4yOGwxNTMuNzQsMTg2LjU4YzEwLjkxLDEzLjI0LDI3LjE5LDIwLjg1LDQ0LjMyLDIwLjcybDIzOC4yNi0xLjc3YzE2LjkxLS4xMywzMi44OS03Ljc3LDQzLjYtMjAuODdsMTQ2LjE5LTE3OC42OWMxMC45OS0xMy40NCwxNS4yNy0zMS4xNiwxMS42MS00OC4xNFpNNTQ5LjI4LDM5MS4xNGwtMjEyLjk2LDgzLjcxdi0uMTVzLS4zOC4xNS0uMzguMTVsLTIxMi45Ni04My43MWMtMy42My0xLjQzLTYuMDItNC45NC02LjAyLTguODRsLS4xOS0xMDguMzUsMjE4Ljk4LTg4LjA5di0uMTVsLjE5LjA4LjE5LS4wOHYuMTVsMjE4Ljk4LDg4LjA5LjE5LDEwOC4zNWMwLDMuOTEtMi4zOSw3LjQxLTYuMDIsOC44NFoiLz48L2c+PC9zdmc+

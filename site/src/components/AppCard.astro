@@ -1,0 +1,30 @@
+---
+import AppIcon from "./AppIcon.astro";
+import { categoryLabel, type Application } from "../lib/catalog";
+
+interface Props {
+  app: Application;
+}
+
+const { app } = Astro.props;
+---
+
+<a
+  class="app-card"
+  href={`/apps/${app.slug}/`}
+  data-app-card
+  data-search={`${app.displayName} ${app.slug} ${app.description}`.toLowerCase()}
+  data-categories={app.categories.join(" ")}
+>
+  <div class="app-card-head">
+    <AppIcon app={app} />
+    <div>
+      <h3>{app.displayName}</h3>
+      <span class="version">v{app.version}</span>
+    </div>
+  </div>
+  <p>{app.description}</p>
+  <div class="tags">
+    {app.categories.map((c) => <span class="tag">{categoryLabel(c)}</span>)}
+  </div>
+</a>

@@ -1,0 +1,92 @@
+---
+// The file layout of an application, with each file tagged by the layer it belongs to.
+export interface Entry {
+  path: string;
+  layer: "core" | "wrapper" | "adapter";
+  note: string;
+}
+
+interface Props {
+  root: string;
+  entries: Entry[];
+}
+
+const { root, entries } = Astro.props;
+
+const layerLabel = { core: "Flux core", wrapper: "Flux wrapper", adapter: "NKP adapter" } as const;
+---
+
+<div class="tree">
+  <div class="root">{root}</div>
+  <ul>
+    {
+      entries.map((e) => (
+        <li>
+          <code class="path">{e.path}</code>
+          <span class={`layer-pill layer-${e.layer}`}>{layerLabel[e.layer]}</span>
+          <span class="note">{e.note}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .tree {
+    margin: 1.25rem 0 1.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 0.9rem 1rem;
+  }
+
+  .root {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 0.6rem;
+    border-left: 2px solid var(--border);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(12rem, 19rem) 7.5rem 1fr;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.3rem 0;
+  }
+
+  .path {
+    padding: 0;
+    background: none;
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .layer-pill {
+    justify-self: start;
+    font-size: 0.72rem;
+  }
+
+  .note {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 760px) {
+    li {
+      grid-template-columns: 1fr auto;
+    }
+
+    .note {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

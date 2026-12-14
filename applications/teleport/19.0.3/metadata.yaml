@@ -1,0 +1,55 @@
+schema: catalog.nkp.nutanix.com/v1/application-metadata
+allowMultipleInstances: false
+category:
+- security
+description: Secure access to infrastructure, Kubernetes clusters and applications
+displayName: Teleport
+licensing:
+- Ultimate
+scope:
+- workspace
+overview: |-
+  ## Overview
+  Teleport provides identity-based, short-lived-certificate access to servers, Kubernetes clusters, databases and web applications, with audit logging and session recording. This application deploys a Teleport cluster (the Auth and Proxy services) using the official `teleport-cluster` Helm chart, in the `teleport-cluster` namespace (created automatically).
+
+  > **Licence notice.** Teleport's source code is licensed under AGPL-3.0, but the container images and binaries published by Teleport, which this chart uses, are the Teleport **Community Edition**. Community Edition builds are distributed under separate terms that can require a commercial licence for larger organisations. Check the current terms at <https://goteleport.com> before using this application, especially in a company. This catalog gives no licensing advice.
+
+  ## Required values
+  ### Cluster name
+
+  You **must** set the public DNS name users will use to reach Teleport. It also becomes the Teleport cluster name and cannot be changed after the first install without losing the cluster's identity:
+
+  ```
+  clusterName: <YOUR HOSTNAME>
+  ```
+
+  The default is `teleport.example.com`. The name must resolve in DNS to the external address of the Teleport Service. The chart exposes Teleport with a `LoadBalancer` Service on port 443 (the proxy listener mode is `multiplex`), so the cluster needs a load balancer provider. Find the address with:
+
+  ```
+  kubectl -n teleport-cluster get svc teleport-cluster
+  ```
+
+  ### Certificates
+  By default Teleport generates a **self-signed** certificate, which browsers and clients do not trust. For real use, either:
+
+  * set `acme: true` and `acmeEmail` to get a Let's Encrypt certificate (the cluster name must be publicly resolvable and reachable on port 443), or
+  * provide a certificate in a Secret and set `tls.existingSecretName`.
+
+  ## First user
+  Create the first user with `tctl`, run inside the Auth pod:
+
+  ```
+  kubectl -n teleport-cluster exec deploy/teleport-cluster-auth -- tctl users add <USER> --roles=editor,access --logins=root
+  ```
+
+  The command prints a one-time signup link.
+
+  ## Storage
+  Teleport's state (cluster backend and audit log) is stored on a 10Gi persistent volume from the default StorageClass. For high availability, configure an external backend as described in the upstream documentation.
+
+  Source code and documentation can be found here:
+
+  * <https://goteleport.com/docs/>
+  * <https://goteleport.com/docs/reference/helm-reference/teleport-cluster/>
+  * <https://github.com/gravitational/teleport>
+icon: PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA0MC42MyA0Mi4xMSIgZmlsbD0iIzUxMkZDOSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cGF0aAogICAgZD0ibTQwLjMxIDI3LTQuMTEtMy41LjA4LS40N2MuMDktLjY0LjExLTEuMzEuMTEtMS45NyAwLS44Mi0uMDQtMS42Ny0uMTktMi40NWw0LjExLTMuNDkuMDktLjA4Yy4xMS0uMTEuMTgtLjI1LjIxLS40LjAzLS4xNSAwLS4zMS0uMDUtLjQ1LS44NC0yLjUzLTIuMjgtNC45NC00LjA2LTYuOTMtLjI1LS4yOS0uNjEtLjM5LS45NC0uMjRsLTUuMTcgMS43Ny0uNDMtLjMzYy0xLjE4LS44OC0yLjQ3LTEuNTktMy44NC0yLjExTDI1LjEgMS4wOWwtLjAzLS4xMWEuODQ3Ljg0NyAwIDAgMC0uNjgtLjU3Yy0yLjY4LS41NC01LjQ0LS41NC04LjEyIDBhLjg3Ny44NzcgMCAwIDAtLjcxLjY4bC0xLjAyIDUuMjYtLjQ2LjE5YTE0Ljk4IDE0Ljk4IDAgMCAwLTMuODEgMi4yNkw1LjEgNy4wM2wtLjExLS4wNGEuODAzLjgwMyAwIDAgMC0uNDYuMDIuNzYuNzYgMCAwIDAtLjM3LjI2QzIuMzUgOS4yNi45IDExLjY3LjA3IDE0LjJjLS4wNy4xNi0uMDkuMzQtLjA0LjUxLjA1LjE3LjE1LjMyLjI5LjQybDQuMTEgMy40OS0uMDguNDdjLS4wOS42NC0uMTEgMS4zMS0uMTEgMS45Ny0uMDEuODIuMDUgMS42NC4xOSAyLjQ1TC4zMiAyN2wtLjA5LjA3YS43NzguNzc4IDAgMCAwLS4xNi44NWMuODQgMi41MyAyLjI4IDQuOTMgNC4wNiA2LjkzLjI1LjI5LjYxLjM5Ljk0LjI1bDUuMTctMS43Ny4zOC4zYzEuMTkuOSAyLjUgMS42MiAzLjg5IDIuMTRsMS4wMiA1LjI2LjAzLjExYS44NDcuODQ3IDAgMCAwIC42OC41N2MxLjM0LjI0IDIuNjguMzkgNC4wNi4zOXMyLjcyLS4xNCA0LjA2LS4zOWEuODc3Ljg3NyAwIDAgMCAuNzEtLjY4bDEuMDMtNS4yNi41MS0uMjFjMS4zNS0uNTcgMi42Mi0xLjMzIDMuNzYtMi4yNGw1LjE3IDEuNzcuMTEuMDRjLjMuMDguNi0uMDMuODMtLjI5IDEuNzgtMS45OSAzLjIyLTQuNCA0LjA2LTYuOTMuMDctLjE2LjA5LS4zNC4wNC0uNTFhLjc4NC43ODQgMCAwIDAtLjI5LS40MlptLTIwIDYuMzdjLTYuODIgMC0xMi4zNC01LjUyLTEyLjM0LTEyLjMyUzEzLjQ5IDguNzMgMjAuMzEgOC43M3MxMi4zNSA1LjUyIDEyLjM1IDEyLjMyLTUuNTMgMTIuMzItMTIuMzQgMTIuMzJaIgogIC8+CiAgPHBhdGgKICAgIGQ9Ik0yMC4zMSAxMi42M2MtNC42NSAwLTguNDMgMy43OC04LjQzIDguNDJzMy43OCA4LjQyIDguNDMgOC40MiA4LjQzLTMuNzggOC40My04LjQyLTMuNzgtOC40Mi04LjQzLTguNDJabTAgMTMuMzdjLTIuNzQgMC00Ljk2LTIuMjItNC45Ni00Ljk1czIuMjMtNC45NSA0Ljk2LTQuOTUgNC45NiAyLjIyIDQuOTYgNC45NVMyMy4wNCAyNiAyMC4zMSAyNloiCiAgLz4KPC9zdmc+Cg==

@@ -1,0 +1,13 @@
+---
+import config from "../../catalog.config";
+---
+
+{
+  config.solutionsPreview && (
+    <aside class="notice" role="note">
+      <strong>Preview.</strong> Solutions are a new feature. The applications they combine are regular catalog
+      applications, but the generated manifests have not been tested against a live NKP cluster yet, and the
+      format may change. Try them on a non-production workspace first.
+    </aside>
+  )
+}

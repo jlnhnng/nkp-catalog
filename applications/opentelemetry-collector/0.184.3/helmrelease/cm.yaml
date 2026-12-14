@@ -1,0 +1,18 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    ---
+    # The chart requires the mode, the image and the command to be set.
+    # "deployment" runs a standalone gateway-style collector. Use "daemonset"
+    # to run one collector per node, e.g. for node and host metrics.
+    mode: deployment
+
+    image:
+      repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
+    command:
+      name: otelcol-k8s

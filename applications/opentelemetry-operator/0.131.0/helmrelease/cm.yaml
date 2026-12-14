@@ -1,0 +1,16 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${releaseName}-config-defaults
+  namespace: ${releaseNamespace}
+data:
+  values.yaml: |
+    ---
+    admissionWebhooks:
+      certManager:
+        # The chart generates a self-signed webhook certificate itself
+        # (admissionWebhooks.autoGenerateCert, enabled by default), so
+        # cert-manager is not required. Set this to true, and
+        # autoGenerateCert.enabled to false, to use cert-manager instead.
+        enabled: false

@@ -1,0 +1,78 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import config from "../../catalog.config";
+import { installCommand, releaseDate, releaseTag, upgradeCommand } from "../lib/catalog";
+
+const tag = releaseTag();
+const date = releaseDate();
+---
+
+<Layout title="How to" description="How to add the catalog to NKP, upgrade it and enable applications">
+  <article class="prose narrow">
+    <h1>How to</h1>
+    <p>
+      Add the catalog to your management cluster once, then enable applications or
+      <a href="/solutions/">solutions</a> per workspace. Curious what happens behind the scenes? See
+      <a href="/architecture/">how the catalog works</a>.
+    </p>
+
+    <h2>Install the catalog</h2>
+    <p>
+      The catalog is published as an NKP catalog collection to
+      <code>{config.collectionUrl}</code>. It requires <strong>NKP Ultimate</strong>
+      (custom catalogs are not available on other licence tiers) and has been tested on
+      <strong>NKP {config.nkpMinVersion}</strong> and later.
+    </p>
+    <p>
+      Installing into <code>{config.workspace}</code> makes the applications available in every workspace
+      and project. Run the commands against the management cluster.
+    </p>
+
+    {
+      tag && (
+        <>
+          <h2>Latest release</h2>
+          <p>
+            Release <strong>{tag}</strong>{date && ` (${date})`}. Released tags are recommended for real clusters.
+          </p>
+          <CodeBlock code={installCommand(tag)} />
+        </>
+      )
+    }
+
+    <h2>Latest development version</h2>
+    <p>
+      The <code>{config.branch}</code> tag tracks the default branch. It is validated in CI on every
+      commit, but may change at any time.
+    </p>
+    <CodeBlock code={installCommand(config.branch)} />
+
+    <p>
+      Add <code>--dry-run</code> to print the generated resources instead of applying them. Once the
+      collection is registered, the applications appear in the NKP UI under <strong>Applications</strong>,
+      where they can be enabled per workspace.
+    </p>
+
+    <h2>Upgrading</h2>
+    <p>Point the existing collection at a newer tag by patching it on the management cluster:</p>
+    <CodeBlock code={upgradeCommand()} />
+
+    <h2>Testing a branch</h2>
+    <p>
+      Every branch pushed to the repository is published under a tag named after the branch (with
+      <code>/</code> replaced by <code>-</code>), so maintainers can test changes before merging by using
+      that tag in the commands above. Pull requests from forks are validated but not published.
+    </p>
+
+    <h2>How it works</h2>
+    <p>
+      The repository is validated with the official NKP tooling, bundled and published as an OCI artifact,
+      which NKP pulls as a catalog collection. The architecture page explains the build pipeline, the layers
+      of an application and the contract with NKP.
+    </p>
+    <p>
+      <a class="button" href="/architecture/">Read about the architecture</a>
+    </p>
+  </article>
+</Layout>
