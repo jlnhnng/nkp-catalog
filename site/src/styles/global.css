@@ -410,6 +410,8 @@ code {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  /* Every row is as tall as the tallest tile, so all tiles end up the same size. */
+  grid-auto-rows: 1fr;
   gap: 1rem;
 }
 
@@ -445,6 +447,33 @@ code {
 .app-card h3 {
   margin: 0;
   font-size: 1.05rem;
+}
+
+/* Fixed structure so tiles do not vary with the length of the title or description:
+   room for a two-line title, a description clamped to three lines, tags at the bottom. */
+.app-card[data-app-card] .app-card-head {
+  min-height: 3.6rem;
+}
+
+.app-card h3,
+.app-card p {
+  overflow-wrap: anywhere;
+}
+
+.app-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.app-card[data-app-card] p {
+  min-height: calc(3 * 1.6 * 0.925rem);
+}
+
+.app-card .tags {
+  margin-top: auto;
 }
 
 .app-card p {
